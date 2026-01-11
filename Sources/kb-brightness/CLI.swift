@@ -22,12 +22,7 @@ enum CLI {
         case "set":
             set(args)
         case "pulse":
-            Task {
-                let pulse = KeyboardPulse()
-                await pulse.start()
-                exit(0)
-            }
-            dispatchMain()
+            pulse()
         default:
             printUsage()
         }
@@ -37,8 +32,16 @@ enum CLI {
         print("""
         Usage:
           kb-brightness get
+              - Get current keyboard brightness.
+
           kb-brightness set <0.0 - 1.0>
-          kb-brightness pulse
+              - Set keyboard brightness to a specific value.
+
+          kb-brightness pulse [--cycle <seconds>]
+              - Start smooth pulsing of keyboard backlight.
+              - Optional flags:
+                  --cycle   Total duration of one pulse cycle (up + down) in seconds. Default: 2.0
+              - Press Ctrl+C to stop pulse and restore auto-brightness.
         """)
     }
 
@@ -63,5 +66,39 @@ enum CLI {
         } catch {
             fatalError(error.localizedDescription)
         }
+    }
+    
+    static func pulse() {
+        let args = CommandLine.arguments
+        
+        var cycleDuration: TimeInterval = 2.0
+        if let index = args.firstIndex(of: "--cycle"), args.count > index + 1 {
+            let value = args[index + 1]
+            if let t = Double(value) {
+                cycleDuration = t
+            } else {
+                print("⚠️ Invalid --cycle value, using default \(cycleDuration)s")
+            }
+        }
+        
+        let pulse = KeyboardPulse(
+            cycleDuration: cycleDuration,
+            peakHold: 0.5,
+            bottomHold: 0.5
+        )
+        
+        let signalSource = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
+        signal(SIGINT, SIG_IGN)
+        signalSource.setEventHandler {
+            print("\n🛑 Stopping pulse...")
+            pulse.stop()
+        }
+        signalSource.resume()
+        
+        Task {
+            await pulse.start()
+            exit(0)
+        }
+        dispatchMain()
     }
 }
