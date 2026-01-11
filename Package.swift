@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "kb-brightness",
     platforms: [
-        .macOS(.v15)
+        .macOS(.v12)
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.
