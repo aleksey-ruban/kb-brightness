@@ -27,6 +27,19 @@ A lightweight macOS command-line utility to control keyboard backlight brightnes
 
 Download pre-built binary from [Releases](https://github.com/aleksey-ruban/kb-brightness/releases) and add to your PATH.
 
+
+```bash
+cd kb-brightness-release
+cp kb-brightness /usr/local/bin/
+```
+
+If you downloaded the binary from GitHub, macOS may block it because it is not signed with an Apple Developer ID.
+To allow it to run, open a Terminal and run:
+
+```bash
+xattr -d com.apple.quarantine /usr/local/bin/kb-brightness
+```
+
 ### 🛠️ Building from Source
 
 ```bash
