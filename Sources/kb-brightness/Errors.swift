@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  KBError.swift
 //  kb-brightness
 //
 //  Created by Aleksey Ruban on 11.01.2026.
